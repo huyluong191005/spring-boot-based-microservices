@@ -2,6 +2,8 @@ package io.javatab.microservices.core.course.domain;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -15,20 +17,24 @@ public class CourseService {
         this.courseRepository = courseRepository;
     }
 
+    @Cacheable(value = "coursesAll", key = "'all'")
     public Iterable<Course> viewCourses() {
         return courseRepository.findAll();
     }
 
+    @Cacheable(value = "courseByTitle", key = "#title")
     public Course viewCourseDetails(String title) {
         return courseRepository.findByTitle(title)
                 .orElseThrow(() -> new CourseNotFoundException(title));
     }
 
+    @Cacheable(value = "courseById", key = "#id")
     public Course viewCourseDetailsById(Long id) {
         return courseRepository.findById(id)
                 .orElseThrow(() -> new CourseNotFoundException(String.valueOf(id)));
     }
 
+    @CacheEvict(value = {"coursesAll", "courseByTitle", "courseById"}, allEntries = true)
     public Course addCourse(Course course) {
 
         logger.info("Checking if course '{}' already exists...", course.getTitle());
@@ -44,10 +50,12 @@ public class CourseService {
         return savedCourse;
     }
 
+    @CacheEvict(value = {"coursesAll", "courseByTitle", "courseById"}, allEntries = true)
     public void removeCourse(Long id) {
         courseRepository.deleteById(id);
     }
 
+    @CacheEvict(value = {"coursesAll", "courseByTitle", "courseById"}, allEntries = true)
     public Course editCourseDetails(Long id, Course course) {
         return courseRepository.findById(id)
                 .map(existingCourse -> {

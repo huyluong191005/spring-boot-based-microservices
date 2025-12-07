@@ -5,6 +5,11 @@ server:
 spring:
   application:
     name: course-service
+  cache:
+    type: redis
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
   datasource:
     driver-class-name: org.postgresql.Driver
     username: user
@@ -18,9 +23,9 @@ spring:
   sql:
     init:
       mode: always
- # flyway: # Only in dev env. Never have them in prod
- #   validate-on-migrate: false
- #   outOfOrder: true
+  # flyway: # Only in dev env. Never have them in prod
+  #   validate-on-migrate: false
+  #   outOfOrder: true
   security:
     oauth2:
       resourceserver:
